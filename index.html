@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrickIQ — AI-Powered Cricket Performance Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F172A;
+    --slate:#1E293B;
+    --green:#22C55E;
+    --blue:#3B82F6;
+    --bg:#020617;
+    --card:#111827;
+    --text:#F8FAFC;
+    --text2:#94A3B8;
+    --border: rgba(148,163,184,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Poppins',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+
+  /* ---------- background ambience ---------- */
+  .field-glow{
+    position:fixed;inset:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(34,197,94,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(59,130,246,0.09), transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(2,6,23,0.72);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  nav{
+    max-width:1320px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 32px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:1.25rem;letter-spacing:-0.02em;
+  }
+  .logo .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 12px 2px rgba(34,197,94,0.7);
+  }
+  .navlinks{
+    display:flex;gap:28px;flex-wrap:wrap;
+  }
+  .navlinks a{
+    font-size:0.86rem;color:var(--text2);
+    font-weight:500;
+    transition:color .2s ease;
+    position:relative;
+    white-space:nowrap;
+  }
+  .navlinks a:hover{color:var(--text);}
+  .navlinks a:focus-visible, .btn:focus-visible, .plan-cta:focus-visible{
+    outline:2px solid var(--blue); outline-offset:3px; border-radius:4px;
+  }
+  .nav-scroll{
+    display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;
+  }
+  .nav-scroll::-webkit-scrollbar{display:none;}
+  .nav-cta{
+    display:flex;gap:12px;flex-shrink:0;
+  }
+  .btn{
+    padding:10px 20px;border-radius:10px;font-size:0.86rem;font-weight:600;
+    cursor:pointer;border:1px solid transparent;transition:all .2s ease;
+    white-space:nowrap;
+  }
+  .btn-ghost{
+    color:var(--text);border-color:var(--border);background:rgba(255,255,255,0.02);
+  }
+  .btn-ghost:hover{border-color:rgba(148,163,184,0.3);}
+  .btn-primary{
+    background:var(--green);color:#04140a;
+    box-shadow:0 0 0 0 rgba(34,197,94,0.5);
+  }
+  .btn-primary:hover{
+    box-shadow:0 4px 20px rgba(34,197,94,0.35);
+    transform:translateY(-1px);
+  }
+
+  section{position:relative;z-index:1;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    max-width:1320px;margin:0 auto;
+    padding:72px 32px 40px;
+    display:grid;grid-template-columns:1.05fr 0.95fr;
+    gap:40px;align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--green);
+    background:rgba(34,197,94,0.08);
+    border:1px solid rgba(34,197,94,0.25);
+    padding:6px 12px;border-radius:100px;
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:clamp(2.4rem,4.6vw,3.6rem);
+    line-height:1.08;font-weight:700;letter-spacing:-0.03em;
+  }
+  h1 span{color:var(--green);}
+  .hero p.lead{
+    color:var(--text2);font-size:1.08rem;line-height:1.65;
+    max-width:520px;margin-top:22px;
+  }
+  .hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;}
+  .btn-lg{padding:15px 28px;font-size:0.95rem;border-radius:12px;}
+
+  .hero-stats{
+    display:flex;gap:34px;margin-top:44px;flex-wrap:wrap;
+  }
+  .hstat b{
+    display:block;font-family:'JetBrains Mono',monospace;
+    font-size:1.5rem;font-weight:700;color:var(--text);
+  }
+  .hstat span{font-size:0.78rem;color:var(--text2);}
+
+  /* ---------- pose visual (signature element) ---------- */
+  .pose-wrap{
+    position:relative;aspect-ratio:1/1.05;
+    background:linear-gradient(180deg, rgba(30,41,59,0.5), rgba(17,24,39,0.5));
+    border:1px solid var(--border);
+    border-radius:28px;
+    overflow:hidden;
+  }
+  .pose-wrap::before{
+    content:'';position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(circle at 50% 45%, black 60%, transparent 95%);
+  }
+  #poseCanvas{position:absolute;inset:0;width:100%;height:100%;}
+  .pose-readout{
+    position:absolute;left:18px;bottom:18px;right:18px;
+    background:rgba(2,6,23,0.6);
+    backdrop-filter:blur(10px);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;justify-content:space-between;gap:10px;
+  }
+  .pose-readout div{text-align:left;}
+  .pose-readout b{
+    font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:var(--green);
+  }
+  .pose-readout span{display:block;font-size:0.68rem;color:var(--text2);margin-top:2px;}
+  .pose-badge{
+    position:absolute;top:18px;right:18px;
+    font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--blue);
+    background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);
+    padding:5px 10px;border-radius:100px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .pose-badge i{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+  /* ---------- section shell ---------- */
+  .wrap{max-width:1320px;margin:0 auto;padding:100px 32px;}
+  .sec-head{max-width:640px;margin-bottom:56px;}
+  .sec-eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:0.72rem;
+    letter-spacing:0.08em;text-transform:uppercase;color:var(--blue);
+    margin-bottom:14px;display:block;
+  }
+  h2{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-0.02em;line-height:1.15;}
+  .sec-head p{color:var(--text2);margin-top:14px;line-height:1.65;font-size:1rem;}
+
+  /* ---------- feature grid ---------- */
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  }
+  .feat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;padding:28px 26px;
+    transition:transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .feat-card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(34,197,94,0.35);
+    background:linear-gradient(180deg, rgba(34,197,94,0.05), var(--card) 60%);
+  }
+  .feat-icon{
+    width:42px;height:42px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(34,197,94,0.1);color:var(--green);
+    margin-bottom:18px;font-size:1.2rem;
+  }
+  .feat-card h3{font-size:1.05rem;font-weight:600;margin-bottom:10px;letter-spacing:-0.01em;}
+  .feat-card p{color:var(--text2);font-size:0.88rem;line-height:1.6;}
+
+  /* ---------- AI analysis demo ---------- */
+  .demo-section{background:var(--slate);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .demo-grid{
+    display:grid;grid-template-columns:0.9fr 1.1fr;gap:48px;align-items:center;
+  }
+  .demo-panel{
+    background:var(--card);border:1px solid var(--border);border-radius:22px;
+    padding:22px;
+  }
+  .demo-tabs{display:flex;gap:8px;margin-bottom:18px;}
+  .demo-tab{
+    font-size:0.8rem;font-weight:600;padding:8px 16px;border-radius:9px;
+    color:var(--text2);cursor:pointer;transition:all .2s ease;
+  }
+  .demo-tab.active{background:rgba(34,197,94,0.12);color:var(--green);}
+  .metric-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 4px;border-bottom:1px solid var(--border);
+  }
+  .metric-row:last-child{border-bottom:none;}
+  .metric-name{font-size:0.88rem;color:var(--text);}
+  .metric-bar{
+    width:140px;height:6px;border-radius:100px;background:rgba(148,163,184,0.15);
+    overflow:hidden;margin:0 14px;
+  }
+  .metric-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--green),var(--blue));}
+  .metric-val{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--green);width:36px;text-align:right;}
+  .demo-copy h2{margin-bottom:16px;}
+  .demo-list{margin-top:26px;display:flex;flex-direction:column;gap:16px;}
+  .demo-list li{display:flex;gap:12px;color:var(--text2);font-size:0.92rem;line-height:1.6;}
+  .demo-list b{color:var(--green);font-family:'JetBrains Mono',monospace;font-size:0.85rem;flex-shrink:0;}
+
+  /* ---------- stats strip ---------- */
+  .stats-strip{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--border);border-radius:22px;overflow:hidden;
+  }
+  .stat-box{
+    padding:36px 28px;border-right:1px solid var(--border);
+    background:var(--card);
+  }
+  .stat-box:last-child{border-right:none;}
+  .stat-box b{
+    display:block;font-family:'JetBrains Mono',monospace;font-weight:700;
+    font-size:2.2rem;color:var(--text);
+    background:linear-gradient(90deg,var(--green),var(--blue));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .stat-box span{display:block;color:var(--text2);font-size:0.84rem;margin-top:8px;}
+
+  /* ---------- testimonials ---------- */
+  .test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .test-card{
+    background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:28px;display:flex;flex-direction:column;gap:18px;
+  }
+  .test-card p{color:var(--text);font-size:0.94rem;line-height:1.65;}
+  .test-who{display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg,var(--green),var(--blue));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#04140a;
+  }
+  .test-who b{font-size:0.86rem;display:block;}
+  .test-who span{font-size:0.76rem;color:var(--text2);}
+
+  /* ---------- pricing ---------- */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .price-card{
+    background:var(--card);border:1px solid var(--border);border-radius:22px;
+    padding:32px 28px;display:flex;flex-direction:column;
+  }
+  .price-card.feat{
+    border-color:rgba(34,197,94,0.4);
+    background:linear-gradient(180deg, rgba(34,197,94,0.06), var(--card) 40%);
+    position:relative;
+  }
+  .price-tag{
+    position:absolute;top:-12px;left:28px;
+    background:var(--green);color:#04140a;font-size:0.68rem;font-weight:700;
+    padding:4px 12px;border-radius:100px;letter-spacing:0.03em;
+  }
+  .price-card h3{font-size:1rem;color:var(--text2);font-weight:600;}
+  .price-amt{
+    font-family:'JetBrains Mono',monospace;font-size:2.4rem;font-weight:700;
+    margin:14px 0 4px;
+  }
+  .price-amt span{font-size:0.9rem;color:var(--text2);font-weight:400;}
+  .price-list{margin:24px 0 28px;display:flex;flex-direction:column;gap:12px;flex-grow:1;}
+  .price-list li{font-size:0.86rem;color:var(--text2);display:flex;gap:10px;align-items:flex-start;}
+  .price-list li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+  .plan-cta{
+    text-align:center;padding:12px;border-radius:10px;font-weight:600;font-size:0.88rem;
+    background:rgba(255,255,255,0.03);border:1px solid var(--border);cursor:pointer;
+    transition:all .2s ease;
+  }
+  .price-card.feat .plan-cta{background:var(--green);color:#04140a;border-color:var(--green);}
+  .plan-cta:hover{border-color:rgba(148,163,184,0.35);}
+
+  /* ---------- download ---------- */
+  .download-section{
+    background:linear-gradient(135deg, rgba(34,197,94,0.08), rgba(59,130,246,0.08));
+    border:1px solid var(--border);border-radius:28px;
+    padding:64px 48px;text-align:center;
+    margin:0 32px;
+  }
+  .download-section h2{margin-bottom:14px;}
+  .download-section p{color:var(--text2);max-width:480px;margin:0 auto 30px;line-height:1.6;}
+  .store-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .store-btn{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card);border:1px solid var(--border);
+    padding:12px 22px;border-radius:12px;font-size:0.86rem;font-weight:600;
+  }
+  .store-btn:hover{border-color:rgba(148,163,184,0.3);}
+
+  /* ---------- contact / footer ---------- */
+  footer{border-top:1px solid var(--border);padding:60px 32px 32px;}
+  .footer-grid{
+    max-width:1320px;margin:0 auto;
+    display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;
+    padding-bottom:40px;
+  }
+  .footer-col h4{font-size:0.86rem;margin-bottom:16px;color:var(--text);}
+  .footer-col a, .footer-col p{
+    display:block;font-size:0.86rem;color:var(--text2);margin-bottom:10px;line-height:1.6;
+  }
+  .footer-col a:hover{color:var(--text);}
+  .foot-bottom{
+    max-width:1320px;margin:0 auto;
+    border-top:1px solid var(--border);padding-top:24px;
+    display:flex;justify-content:space-between;color:var(--text2);font-size:0.78rem;flex-wrap:wrap;gap:10px;
+  }
+
+  @media (max-width:960px){
+    .navlinks{display:none;}
+    .hero{grid-template-columns:1fr;padding-top:48px;}
+    .demo-grid{grid-template-columns:1fr;}
+    .feat-grid{grid-template-columns:repeat(2,1fr);}
+    .stats-strip{grid-template-columns:repeat(2,1fr);}
+    .stat-box{border-bottom:1px solid var(--border);}
+    .test-grid, .price-grid{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:560px){
+    .feat-grid{grid-template-columns:1fr;}
+    .stats-strip{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+    .wrap{padding:64px 20px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="field-glow"></div>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span>CrickIQ</div>
+    <div class="navlinks nav-scroll">
+      <a href="#home">Home</a>
+      <a href="#features">Dashboard</a>
+      <a href="#demo">AI Analysis</a>
+      <a href="#stats">Match Analytics</a>
+      <a href="#features">Fitness</a>
+      <a href="#features">Nutrition</a>
+      <a href="#features">Injury Prevention</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#pricing" class="btn btn-ghost">Sign in</a>
+      <a href="#pricing" class="btn btn-primary">Get started</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div>
+    <div class="eyebrow"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--green);"></span> AI Vision · Sports Science · Coaching</div>
+    <h1>Train like the game is<br><span>watching your every move.</span></h1>
+    <p class="lead">CrickIQ reads your bowling action and batting technique frame by frame, then turns it into a training plan — covering fitness, nutrition, and injury risk — so you improve faster and stay on the pitch longer.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn btn-primary btn-lg">Analyze my technique</a>
+      <a href="#features" class="btn btn-ghost btn-lg">Explore the platform</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b>40+</b><span>biomechanical checkpoints</span></div>
+      <div class="hstat"><b>5</b><span>injury-risk zones tracked</span></div>
+      <div class="hstat"><b>24/7</b><span>AI coach availability</span></div>
+    </div>
+  </div>
+
+  <div class="pose-wrap">
+    <div class="pose-badge"><i></i>ANALYZING</div>
+    <canvas id="poseCanvas"></canvas>
+    <div class="pose-readout">
+      <div><b id="readSpeed">–</b><span>Release speed (km/h)</span></div>
+      <div><b id="readArm">–</b><span>Arm angle (°)</span></div>
+      <div><b id="readScore">–</b><span>Action score</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <div class="sec-head">
+    <span class="sec-eyebrow">Core features</span>
+    <h2>One platform, every part of the game</h2>
+    <p>From the nets to the physio room, CrickIQ brings AI analysis, fitness science, and career tools together in a single dashboard.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🎯</div>
+      <h3>AI Bowling Analysis</h3>
+      <p>Upload a spell and get scored on run-up consistency, release point, seam position, and follow-through, with drills to fix what's off.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🏏</div>
+      <h3>AI Batting Analysis</h3>
+      <p>Stance, backlift, footwork, and shot timing broken down frame by frame, with feedback tuned to the shot you played.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💬</div>
+      <h3>AI Cricket Coach</h3>
+      <p>Ask about pace, technique, or match prep any time. Advice is built from your own stats and footage, not generic tips.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🩺</div>
+      <h3>Injury Prevention</h3>
+      <p>Workload and recovery tracking across shoulders, elbows, knees, ankles, and lower back, with early overtraining alerts.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🥗</div>
+      <h3>Fitness &amp; Nutrition</h3>
+      <p>Calorie needs, macros, and hydration targets calculated from your training load, with pre- and post-match meal guidance.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>Match Analytics</h3>
+      <p>Scorecards, wagon wheels, pitch maps, and AI-generated highlights, with player impact ratings for every innings.</p>
+    </div>
+  </div>
+</section>
+
+<section class="demo-section" id="demo">
+  <div class="wrap">
+    <div class="demo-grid">
+      <div class="demo-panel">
+        <div class="demo-tabs">
+          <div class="demo-tab active">Bowling</div>
+          <div class="demo-tab">Batting</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Run-up consistency</div>
+          <div class="metric-bar"><div class="metric-fill" style="width:88%"></div></div>
+          <div class="metric-val">88</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Release point</div>
+          <div class="metric-bar"><div class="metric-fill" style="width:74%"></div></div>
+          <div class="metric-val">74</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Seam alignment</div>
+          <div class="metric-bar"><div class="metric-fill" style="width:81%"></div></div>
+          <div class="metric-val">81</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Front-foot landing</div>
+          <div class="metric-bar"><div class="metric-fill" style="width:66%"></div></div>
+          <div class="metric-val">66</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-name">Follow-through</div>
+          <div class="metric-bar"><div class="metric-fill" style="width:79%"></div></div>
+          <div class="metric-val">79</div>
+        </div>
+      </div>
+      <div class="demo-copy">
+        <span class="sec-eyebrow">AI analysis demonstration</span>
+        <h2>See exactly where your action breaks down</h2>
+        <p style="color:var(--text2);line-height:1.65;">Every upload runs through computer-vision models trained on professional actions. CrickIQ doesn't just score you — it tells you which checkpoint to fix first.</p>
+        <ul class="demo-list">
+          <li><b>01</b> Upload a video from any angle, no special equipment needed.</li>
+          <li><b>02</b> CrickIQ maps 40+ body points across every frame of the action.</li>
+          <li><b>03</b> Get a weakness breakdown, corrective drills, and a pro comparison.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="stats">
+  <div class="sec-head">
+    <span class="sec-eyebrow">Performance statistics</span>
+    <h2>Built on data players already trust</h2>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-box"><b>12,400+</b><span>players analyzed</span></div>
+    <div class="stat-box"><b>96%</b><span>technique-report accuracy</span></div>
+    <div class="stat-box"><b>-31%</b><span>reported injury recurrence</span></div>
+    <div class="stat-box"><b>4.8/5</b><span>average player rating</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-head">
+    <span class="sec-eyebrow">Testimonials</span>
+    <h2>What players and coaches are saying</h2>
+  </div>
+  <div class="test-grid">
+    <div class="test-card">
+      <p>"The bowling analysis caught a front-foot landing issue my coach and I had missed for two seasons."</p>
+      <div class="test-who"><div class="avatar">RA</div><div><b>R. Ahmed</b><span>Club fast bowler</span></div></div>
+    </div>
+    <div class="test-card">
+      <p>"Our academy uses the injury dashboard to manage bowling workloads across the whole squad now."</p>
+      <div class="test-who"><div class="avatar">SK</div><div><b>S. Kapoor</b><span>Academy head coach</span></div></div>
+    </div>
+    <div class="test-card">
+      <p>"The nutrition plan finally gave me real numbers instead of generic athlete advice."</p>
+      <div class="test-who"><div class="avatar">TW</div><div><b>T. Wilson</b><span>Academy batter</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="pricing">
+  <div class="sec-head">
+    <span class="sec-eyebrow">Pricing plans</span>
+    <h2>Start free, scale as you grow</h2>
+  </div>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3>Player</h3>
+      <div class="price-amt">€0<span>/mo</span></div>
+      <ul class="price-list">
+        <li>3 AI video analyses / month</li>
+        <li>Basic fitness &amp; nutrition tools</li>
+        <li>Public player profile</li>
+      </ul>
+      <div class="plan-cta">Get started</div>
+    </div>
+    <div class="price-card feat">
+      <div class="price-tag">Most popular</div>
+      <h3>Pro Athlete</h3>
+      <div class="price-amt">€19<span>/mo</span></div>
+      <ul class="price-list">
+        <li>Unlimited AI batting &amp; bowling analysis</li>
+        <li>Full injury-prevention dashboard</li>
+        <li>AI coach, 24/7</li>
+        <li>Downloadable PDF reports</li>
+      </ul>
+      <div class="plan-cta">Start free trial</div>
+    </div>
+    <div class="price-card">
+      <h3>Academy</h3>
+      <div class="price-amt">€99<span>/mo</span></div>
+      <ul class="price-list">
+        <li>Team management dashboard</li>
+        <li>Talent discovery &amp; scouting search</li>
+        <li>Tournament &amp; live scoring tools</li>
+        <li>Priority support</li>
+      </ul>
+      <div class="plan-cta">Talk to sales</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:0;">
+  <div class="download-section">
+    <span class="sec-eyebrow">Download the app</span>
+    <h2>Take CrickIQ to the nets</h2>
+    <p>Record and upload straight from the ground. iOS and Android apps sync with your web dashboard automatically.</p>
+    <div class="store-btns">
+      <div class="store-btn">📱 App Store</div>
+      <div class="store-btn">🤖 Google Play</div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="logo" style="margin-bottom:14px;"><span class="dot"></span>CrickIQ</div>
+      <p style="max-width:260px;">The AI-powered platform for players who want to train smarter and stay on the field longer.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#features">AI Analysis</a>
+      <a href="#stats">Match Analytics</a>
+      <a href="#features">Fitness</a>
+      <a href="#features">Injury Prevention</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About</a>
+      <a href="#">Careers</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Help center</a>
+      <a href="#">Contact us</a>
+      <a href="#">Status</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 CrickIQ. All rights reserved.</span>
+    <span>Train smarter. Play longer.</span>
+  </div>
+</footer>
+
+<script>
+// ---- Signature element: live pose-capture visualization over a bowling action ----
+const canvas = document.getElementById('poseCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize(){
+  const rect = canvas.parentElement.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Keyframes of a bowling action, normalized 0-1 coords (x right, y down).
+// Joints: head, shoulder, elbow, wrist, hip, knee, ankle (front leg emphasized).
+const frames = [
+  { head:[0.34,0.16], shoulder:[0.33,0.27], elbow:[0.44,0.34], wrist:[0.52,0.24],
+    hip:[0.34,0.48], knee:[0.31,0.68], ankle:[0.29,0.88],
+    bhip:[0.40,0.48], bknee:[0.46,0.66], bankle:[0.50,0.84] }, // gather
+  { head:[0.36,0.15], shoulder:[0.35,0.26], elbow:[0.48,0.20], wrist:[0.58,0.10],
+    hip:[0.36,0.47], knee:[0.33,0.66], ankle:[0.30,0.87],
+    bhip:[0.42,0.47], bknee:[0.50,0.62], bankle:[0.56,0.80] }, // load
+  { head:[0.40,0.14], shoulder:[0.39,0.25], elbow:[0.52,0.13], wrist:[0.60,0.02],
+    hip:[0.40,0.46], knee:[0.37,0.64], ankle:[0.35,0.86],
+    bhip:[0.46,0.46], bknee:[0.55,0.55], bankle:[0.62,0.70] }, // delivery stride
+  { head:[0.42,0.16], shoulder:[0.43,0.27], elbow:[0.36,0.20], wrist:[0.26,0.10],
+    hip:[0.42,0.48], knee:[0.40,0.66], ankle:[0.38,0.88],
+    bhip:[0.48,0.48], bknee:[0.44,0.62], bankle:[0.40,0.80] }, // release
+  { head:[0.40,0.20], shoulder:[0.42,0.31], elbow:[0.30,0.30], wrist:[0.20,0.34],
+    hip:[0.41,0.50], knee:[0.39,0.68], ankle:[0.37,0.88],
+    bhip:[0.47,0.50], bknee:[0.42,0.66], bankle:[0.36,0.84] }, // follow-through
+];
+
+const jointOrder = ['head','shoulder','elbow','wrist','hip','knee','ankle'];
+const bones = [
+  ['head','shoulder'], ['shoulder','elbow'], ['elbow','wrist'],
+  ['shoulder','hip'], ['hip','knee'], ['knee','ankle'],
+  ['hip','bhip'], ['bhip','bknee'], ['bknee','bankle']
+];
+
+function lerp(a,b,t){ return a + (b-a)*t; }
+function lerpPt(p1,p2,t){ return [lerp(p1[0],p2[0],t), lerp(p1[1],p2[1],t)]; }
+
+function getPose(progress){
+  const total = frames.length - 1;
+  const scaled = progress * total;
+  const i = Math.min(Math.floor(scaled), total-1);
+  const t = scaled - i;
+  const a = frames[i], b = frames[i+1];
+  const pose = {};
+  for(const key of Object.keys(a)){
+    pose[key] = lerpPt(a[key], b[key] || a[key], t);
+  }
+  return pose;
+}
+
+const speeds = [128,131,134,137,140,136,133,130];
+const arms = [82,85,88,84,80,86,89,83];
+const scores = [74,79,84,88,81,77,86,90];
+let frameIdx = 0;
+let lastReadoutUpdate = 0;
+
+function draw(ts){
+  ctx.clearRect(0,0,W,H);
+  // loop progress 0->1->0 (ping-pong) over ~2.6s per direction
+  const cycle = 5200;
+  let t = (ts % cycle) / cycle;
+  let progress = t < 0.5 ? (t*2) : (1-(t-0.5)*2);
+  const pose = getPose(progress);
+
+  const pad = 0.10;
+  const toXY = (n) => [ (pad + n[0]*(1-2*pad)) * W, (pad + n[1]*(1-2*pad)) * H ];
+
+  // bones
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(59,130,246,0.55)';
+  ctx.lineCap = 'round';
+  for(const [j1,j2] of bones){
+    if(!pose[j1] || !pose[j2]) continue;
+    const [x1,y1] = toXY(pose[j1]);
+    const [x2,y2] = toXY(pose[j2]);
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+  }
+
+  // joints
+  for(const key of Object.keys(pose)){
+    const [x,y] = toXY(pose[key]);
+    const isKey = key === 'wrist' || key === 'ankle';
+    ctx.beginPath();
+    ctx.arc(x, y, isKey ? 5.5 : 4, 0, Math.PI*2);
+    ctx.fillStyle = isKey ? '#22C55E' : '#F8FAFC';
+    ctx.shadowColor = isKey ? 'rgba(34,197,94,0.9)' : 'rgba(248,250,252,0.4)';
+    ctx.shadowBlur = isKey ? 10 : 4;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // update readouts a few times per second, tied to progress bucket
+  const bucket = Math.floor(progress * (speeds.length-1));
+  if(ts - lastReadoutUpdate > 550){
+    document.getElementById('readSpeed').textContent = speeds[bucket];
+    document.getElementById('readArm').textContent = arms[bucket];
+    document.getElementById('readScore').textContent = scores[bucket];
+    lastReadoutUpdate = ts;
+  }
+
+  requestAnimationFrame(draw);
+}
+
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(prefersReduced){
+  const pose = getPose(0.4);
+  const pad = 0.10;
+  const toXY = (n) => [ (pad + n[0]*(1-2*pad)) * W, (pad + n[1]*(1-2*pad)) * H ];
+  ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(59,130,246,0.55)'; ctx.lineCap='round';
+  for(const [j1,j2] of bones){
+    const [x1,y1]=toXY(pose[j1]); const [x2,y2]=toXY(pose[j2]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  for(const key of Object.keys(pose)){
+    const [x,y]=toXY(pose[key]);
+    ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fillStyle='#22C55E'; ctx.fill();
+  }
+  document.getElementById('readSpeed').textContent = 136;
+  document.getElementById('readArm').textContent = 87;
+  document.getElementById('readScore').textContent = 88;
+} else {
+  requestAnimationFrame(draw);
+}
+
+// demo tab toggle (visual only)
+document.querySelectorAll('.demo-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.demo-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
